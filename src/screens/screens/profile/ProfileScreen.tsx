@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 const ProfileScreen: React.FC = () => {
   const navigation = useNavigation();
-  const { user, logout } = useAuthStore();
+  const { user, logout, clearPersistedUser } = useAuthStore();
 
   if (!user) return null;
 
@@ -61,6 +61,25 @@ const ProfileScreen: React.FC = () => {
             <Ionicons name="chevron-forward" size={20} color={COLORS.textSecondary} style={{ marginLeft: 'auto' }} />
           </TouchableOpacity>
         </View>
+
+        <Pressable
+          onPress={() => {
+            clearPersistedUser();
+            logout();
+          }}
+          style={{
+            backgroundColor: COLORS.accent,
+            paddingVertical: SPACING.m,
+            borderRadius: 8,
+            alignItems: 'center',
+            flexDirection: 'row',
+            justifyContent: 'center',
+            marginBottom: SPACING.m,
+          }}
+        >
+          <Ionicons name="refresh-outline" size={20} color="white" />
+          <Text style={{ color: 'white', fontWeight: '600', marginLeft: SPACING.m }}>Réinitialiser la session (Debug)</Text>
+        </Pressable>
 
         <Pressable
           onPress={logout}

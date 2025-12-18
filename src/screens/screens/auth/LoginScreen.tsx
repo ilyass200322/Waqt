@@ -47,26 +47,49 @@ const LoginScreen: React.FC = () => {
         }}
       >
         <View style={{ alignItems: 'center', marginBottom: SPACING.xl }}>
-          <Ionicons name="hand-heart" size={64} color={COLORS.primary} />
+          <View
+            style={{
+              width: 120,
+              height: 120,
+              borderRadius: 60,
+              backgroundColor: COLORS.primary + '20',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: SPACING.l,
+            }}
+          >
+            <Ionicons name="heart" size={64} color={COLORS.primary} />
+          </View>
           <Text
             style={{
-              fontSize: 32,
+              fontSize: 36,
               fontWeight: '700',
               color: COLORS.text,
-              marginTop: SPACING.m,
-              marginBottom: SPACING.s,
+              marginBottom: SPACING.xs,
             }}
           >
             Waqt Al Khayr
           </Text>
           <Text
             style={{
+              fontSize: 18,
+              color: COLORS.primary,
+              fontWeight: '600',
+              marginBottom: SPACING.s,
+            }}
+          >
+            🌟 La solidarité en action
+          </Text>
+          <Text
+            style={{
               fontSize: 16,
               color: COLORS.textSecondary,
               textAlign: 'center',
+              lineHeight: 24,
+              paddingHorizontal: SPACING.m,
             }}
           >
-            Connectez-vous pour rejoindre les campagnes solidaires et faire la différence.
+            Rejoignez notre communauté pour créer un impact positif et aider ceux qui en ont besoin.
           </Text>
         </View>
 

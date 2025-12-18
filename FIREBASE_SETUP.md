@@ -4,6 +4,12 @@
 
 Your app now uses Firebase for data persistence! Follow these steps to get it working:
 
+### Quick Setup (Development)
+
+For development and testing, Firebase is already configured with demo credentials. The app will work immediately, but data won't persist to a real Firebase database.
+
+To set up a real Firebase project:
+
 ### 1. Create a Firebase Project
 
 1. Go to [Firebase Console](https://console.firebase.google.com/)
@@ -48,6 +54,74 @@ EXPO_PUBLIC_FIREBASE_API_KEY=your_api_key_here
 EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
 EXPO_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
 EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project_id.appspot.com
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+EXPO_PUBLIC_FIREBASE_APP_ID=your_app_id
+```
+
+### 6. Test Firebase Connection
+
+Run the Firebase test script to verify everything is working:
+
+```bash
+npm run firebase:test
+```
+
+Or run the setup script for detailed instructions:
+
+```bash
+npm run firebase:setup
+```
+
+### 7. Restart Your App
+
+After updating the `.env` file, restart your Expo app:
+
+```bash
+npm start
+```
+
+You should see "Firebase initialized successfully" in the console logs.
+
+## 🔧 Troubleshooting
+
+### Firebase Not Working?
+
+1. Check your `.env` file has the correct values
+2. Run `npm run firebase:test` to test the connection
+3. Make sure your Firebase project has Authentication and Firestore enabled
+4. Check the console logs for error messages
+
+### Still Using Mock Data?
+
+If you see "Firebase not configured. Using mock data" in the logs, your `.env` file still has placeholder values. Update them with real Firebase credentials.
+
+### Login Issues?
+
+- Make sure Authentication is enabled in your Firebase project
+- Check that Email/Password sign-in method is enabled
+- Verify your `.env` configuration is correct
+
+## 📱 Features That Use Firebase
+
+- **Authentication**: User login/registration with Firebase Auth
+- **Campaign Storage**: Campaigns saved to Firestore database
+- **User Profiles**: User data stored in Firestore
+- **Engagements**: User contributions tracked in Firestore
+
+## 🔒 Security
+
+For production deployment:
+
+1. Update Firestore security rules
+2. Configure proper authentication rules
+3. Set up Firebase Storage for file uploads (if needed)
+4. Enable Firebase Security Rules
+
+## 📚 Resources
+
+- [Firebase Console](https://console.firebase.google.com/)
+- [Firebase Documentation](https://firebase.google.com/docs)
+- [Expo Firebase Guide](https://docs.expo.dev/guides/using-firebase/)
 EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
 EXPO_PUBLIC_FIREBASE_APP_ID=your_app_id
 ```

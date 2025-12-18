@@ -14,6 +14,7 @@ interface AuthState {
     register: (email: string, password: string, name: string) => Promise<void>;
     logout: () => Promise<void>;
     initializeAuth: () => void;
+    clearPersistedUser: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -53,18 +54,36 @@ export const useAuthStore = create<AuthState>()(
                 }
             },
             initializeAuth: () => {
+                if (!auth) {
+                    console.log('Firebase not configured, using mock authentication');
+                    // For development, check if there's a persisted user
+                    const persistedUser = get().user;
+                    if (persistedUser) {
+                        console.log('Found persisted user, staying logged in');
+                    } else {
+                        console.log('No persisted user, will show login screen');
+                    }
+                    return;
+                }
+
+                console.log('Firebase configured, setting up auth state listener');
                 onAuthStateChanged(auth, async (firebaseUser) => {
                     if (firebaseUser) {
                         try {
                             const user = await getCurrentUser();
                             set({ user });
+                            console.log('Firebase user authenticated:', user.name);
                         } catch (error) {
                             console.error('Error getting current user:', error);
                         }
                     } else {
                         set({ user: null });
+                        console.log('Firebase user logged out');
                     }
                 });
+            },
+            clearPersistedUser: () => {
+                set({ user: null });
             },
         }),
         {

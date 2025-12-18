@@ -19,11 +19,23 @@ import {
   orderBy,
   Timestamp
 } from 'firebase/firestore';
-import { auth, db } from './firebase';
+import { auth, db, isFirebaseReady, isDevelopment } from './firebase';
 import { User, Campaign, Engagement, CampaignNeed, CampaignUpdate } from '../types/models';
+import { MOCK_USER, MOCK_CAMPAIGNS } from './fakeApi';
 
 // Authentication functions
 export const firebaseLogin = async (email: string, password: string): Promise<User> => {
+  if (isDevelopment) {
+    console.log('🔧 Development mode: Using mock login');
+    // Simulate network delay
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    return MOCK_USER;
+  }
+
+  if (!isFirebaseReady) {
+    throw new Error('Firebase not configured');
+  }
+
   try {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const firebaseUser = userCredential.user;
@@ -52,6 +64,16 @@ export const firebaseLogin = async (email: string, password: string): Promise<Us
 };
 
 export const firebaseRegister = async (email: string, password: string, name: string): Promise<User> => {
+  if (isDevelopment) {
+    console.log('🔧 Development mode: Using mock registration');
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    return { ...MOCK_USER, name, email };
+  }
+
+  if (!isFirebaseReady) {
+    throw new Error('Firebase not configured');
+  }
+
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const firebaseUser = userCredential.user;
@@ -77,6 +99,15 @@ export const firebaseRegister = async (email: string, password: string, name: st
 };
 
 export const firebaseLogout = async (): Promise<void> => {
+  if (isDevelopment) {
+    console.log('🔧 Development mode: Mock logout');
+    return;
+  }
+
+  if (!isFirebaseReady) {
+    throw new Error('Firebase not configured');
+  }
+
   try {
     await signOut(auth);
   } catch (error) {
@@ -86,6 +117,15 @@ export const firebaseLogout = async (): Promise<void> => {
 };
 
 export const getCurrentUser = (): Promise<User | null> => {
+  if (isDevelopment) {
+    console.log('🔧 Development mode: Returning mock user');
+    return Promise.resolve(MOCK_USER);
+  }
+
+  if (!isFirebaseReady) {
+    throw new Error('Firebase not configured');
+  }
+
   return new Promise((resolve) => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       unsubscribe();
@@ -105,6 +145,16 @@ export const getCurrentUser = (): Promise<User | null> => {
 
 // Campaign functions
 export const fetchCampaigns = async (): Promise<Campaign[]> => {
+  if (isDevelopment) {
+    console.log('🔧 Development mode: Using mock campaigns');
+    await new Promise(resolve => setTimeout(resolve, 500));
+    return MOCK_CAMPAIGNS;
+  }
+
+  if (!isFirebaseReady) {
+    throw new Error('Firebase not configured');
+  }
+
   try {
     const campaignsQuery = query(collection(db, 'campaigns'), orderBy('startDate', 'desc'));
     const querySnapshot = await getDocs(campaignsQuery);
@@ -132,6 +182,16 @@ export const fetchCampaigns = async (): Promise<Campaign[]> => {
 };
 
 export const addCampaign = async (campaign: Omit<Campaign, 'id'>): Promise<string> => {
+  if (isDevelopment) {
+    console.log('🔧 Development mode: Mock campaign creation');
+    await new Promise(resolve => setTimeout(resolve, 500));
+    return `c${Date.now()}`;
+  }
+
+  if (!isFirebaseReady) {
+    throw new Error('Firebase not configured');
+  }
+
   try {
     const docRef = await addDoc(collection(db, 'campaigns'), {
       ...campaign,
@@ -171,6 +231,12 @@ export const updateCampaign = async (campaignId: string, updates: Partial<Campai
 
 // Engagement functions
 export const addEngagement = async (engagement: Omit<Engagement, 'id'>): Promise<string> => {
+  if (!isFirebaseReady) {
+    console.log('Firebase not configured, using mock engagement');
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return `e${Date.now()}`;
+  }
+
   try {
     const docRef = await addDoc(collection(db, 'engagements'), {
       ...engagement,
@@ -184,6 +250,11 @@ export const addEngagement = async (engagement: Omit<Engagement, 'id'>): Promise
 };
 
 export const fetchUserEngagements = async (userId: string): Promise<Engagement[]> => {
+  if (!isFirebaseReady) {
+    console.log('Firebase not configured, returning empty engagements');
+    return [];
+  }
+
   try {
     const engagementsQuery = query(
       collection(db, 'engagements'),
@@ -211,6 +282,11 @@ export const fetchUserEngagements = async (userId: string): Promise<Engagement[]
 
 // User functions
 export const updateUserProfile = async (userId: string, updates: Partial<User>): Promise<void> => {
+  if (!isFirebaseReady) {
+    console.log('Firebase not configured, mock profile update');
+    return;
+  }
+
   try {
     const userRef = doc(db, 'users', userId);
     await updateDoc(userRef, updates);

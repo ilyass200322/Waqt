@@ -1,30 +1,29 @@
 import React, { useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import { ActivityIndicator, View } from 'react-native';
-import AuthNavigator from './src/screens/navigation/AuthNavigator';
-import AppNavigator from './src/screens/navigation/AppNavigator';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useAuthStore } from './src/screens/store/auth.store';
-import { registerForPushNotificationsAsync } from './src/screens/services/notification.service';
+import { useCampaignStore } from './src/screens/store/campaign.store';
+import { useThemeStore } from './src/screens/store/theme.store';
+import AppNavigator from './src/screens/navigation/AppNavigator';
+import AuthNavigator from './src/screens/navigation/AuthNavigator';
 
 export default function App() {
-  const { user, isLoading, initializeAuth } = useAuthStore();
+  const { user, initializeAuth } = useAuthStore();
+  const { initializeStore } = useCampaignStore();
+  const { isDarkMode } = useThemeStore();
 
   useEffect(() => {
-    registerForPushNotificationsAsync();
-    initializeAuth(); // Initialize Firebase auth state listener
-  }, [initializeAuth]);
-
-  if (isLoading) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator />
-      </View>
-    );
-  }
+    initializeAuth();
+    initializeStore();
+  }, [initializeAuth, initializeStore]);
 
   return (
-    <NavigationContainer>
-      {user ? <AppNavigator /> : <AuthNavigator />}
-    </NavigationContainer>
+    <SafeAreaProvider>
+      <NavigationContainer>
+        <StatusBar style={isDarkMode ? "light" : "dark"} />
+        {user ? <AppNavigator /> : <AuthNavigator />}
+      </NavigationContainer>
+    </SafeAreaProvider>
   );
 }
