@@ -1,16 +1,37 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View, Alert } from 'react-native';
 import { useAuthStore } from '../../store/auth.store';
 import { COLORS, SPACING } from '../../utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 
 const LoginScreen: React.FC = () => {
   const [email, setEmail] = useState('ahmed@example.com');
-  const { login, isLoading } = useAuthStore();
+  const [password, setPassword] = useState('password123');
+  const [name, setName] = useState('');
+  const [isRegistering, setIsRegistering] = useState(false);
+  const { login, register, isLoading } = useAuthStore();
 
-  const handleLogin = async () => {
-    if (!email.trim()) return;
-    await login(email.trim());
+  const handleSubmit = async () => {
+    if (!email.trim() || !password.trim()) {
+      Alert.alert('Erreur', 'Veuillez remplir tous les champs');
+      return;
+    }
+
+    if (isRegistering && !name.trim()) {
+      Alert.alert('Erreur', 'Veuillez saisir votre nom');
+      return;
+    }
+
+    try {
+      if (isRegistering) {
+        await register(email.trim(), password.trim(), name.trim());
+        Alert.alert('Succès', 'Compte créé avec succès!');
+      } else {
+        await login(email.trim(), password.trim());
+      }
+    } catch (error: any) {
+      Alert.alert('Erreur', error.message || 'Une erreur est survenue');
+    }
   };
 
   return (
@@ -78,8 +99,66 @@ const LoginScreen: React.FC = () => {
           </View>
         </View>
 
+        {isRegistering && (
+          <View style={{ marginBottom: SPACING.l }}>
+            <Text
+              style={{
+                fontSize: 16,
+                fontWeight: '600',
+                color: COLORS.text,
+                marginBottom: SPACING.s,
+              }}
+            >
+              Nom complet
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.surface, borderRadius: 8, paddingHorizontal: SPACING.m }}>
+              <Ionicons name="person-outline" size={20} color={COLORS.textSecondary} />
+              <TextInput
+                style={{
+                  flex: 1,
+                  padding: SPACING.m,
+                  color: COLORS.text,
+                }}
+                placeholder="Votre nom complet"
+                placeholderTextColor={COLORS.textSecondary}
+                value={name}
+                onChangeText={setName}
+              />
+            </View>
+          </View>
+        )}
+
+        <View style={{ marginBottom: SPACING.l }}>
+          <Text
+            style={{
+              fontSize: 16,
+              fontWeight: '600',
+              color: COLORS.text,
+              marginBottom: SPACING.s,
+            }}
+          >
+            Mot de passe
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.surface, borderRadius: 8, paddingHorizontal: SPACING.m }}>
+            <Ionicons name="lock-closed-outline" size={20} color={COLORS.textSecondary} />
+            <TextInput
+              style={{
+                flex: 1,
+                padding: SPACING.m,
+                color: COLORS.text,
+              }}
+              placeholder="Votre mot de passe"
+              placeholderTextColor={COLORS.textSecondary}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoCapitalize="none"
+            />
+          </View>
+        </View>
+
         <Pressable
-          onPress={handleLogin}
+          onPress={handleSubmit}
           disabled={isLoading}
           style={{
             backgroundColor: isLoading ? COLORS.textSecondary : COLORS.primary,
@@ -88,18 +167,28 @@ const LoginScreen: React.FC = () => {
             alignItems: 'center',
             flexDirection: 'row',
             justifyContent: 'center',
+            marginBottom: SPACING.m,
           }}
         >
           {isLoading ? (
             <ActivityIndicator color="white" />
           ) : (
             <>
-              <Ionicons name="log-in-outline" size={20} color="white" />
+              <Ionicons name={isRegistering ? "person-add-outline" : "log-in-outline"} size={20} color="white" />
               <Text style={{ color: 'white', fontWeight: '600', marginLeft: SPACING.m }}>
-                Se connecter
+                {isRegistering ? 'Créer un compte' : 'Se connecter'}
               </Text>
             </>
           )}
+        </Pressable>
+
+        <Pressable
+          onPress={() => setIsRegistering(!isRegistering)}
+          style={{ alignItems: 'center', marginBottom: SPACING.l }}
+        >
+          <Text style={{ color: COLORS.primary, fontSize: 14 }}>
+            {isRegistering ? 'Déjà un compte ? Se connecter' : 'Pas de compte ? S\'inscrire'}
+          </Text>
         </Pressable>
 
         <Text

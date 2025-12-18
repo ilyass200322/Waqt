@@ -70,7 +70,7 @@ const CreateCampaignScreen: React.FC = () => {
     return coordinates[cityName] || { lat: 34.020882, lng: -6.841650 };
   };
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
     if (!title.trim() || !description.trim() || !location || !category) {
       Alert.alert('Erreur', 'Veuillez remplir tous les champs obligatoires');
       return;
@@ -85,7 +85,6 @@ const CreateCampaignScreen: React.FC = () => {
     const coords = getCityCoordinates(location);
 
     const newCampaign = {
-      id: `c${Date.now()}`,
       title: title.trim(),
       description: description.trim(),
       creatorId: 'u1',
@@ -106,9 +105,14 @@ const CreateCampaignScreen: React.FC = () => {
       updates: []
     };
 
-    addCampaign(newCampaign);
-    Alert.alert('Succès', 'Campagne créée avec succès!');
-    navigation.goBack();
+    try {
+      await addCampaign(newCampaign);
+      Alert.alert('Succès', 'Campagne créée avec succès!');
+      navigation.goBack();
+    } catch (error) {
+      Alert.alert('Erreur', 'Erreur lors de la création de la campagne');
+      console.error('Error creating campaign:', error);
+    }
   };
 
   return (

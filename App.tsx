@@ -7,11 +7,12 @@ import { useAuthStore } from './src/screens/store/auth.store';
 import { registerForPushNotificationsAsync } from './src/screens/services/notification.service';
 
 export default function App() {
-  const { user, isLoading } = useAuthStore();
+  const { user, isLoading, initializeAuth } = useAuthStore();
 
   useEffect(() => {
     registerForPushNotificationsAsync();
-  }, []);
+    initializeAuth(); // Initialize Firebase auth state listener
+  }, [initializeAuth]);
 
   if (isLoading) {
     return (
