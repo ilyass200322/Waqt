@@ -7,7 +7,7 @@ export interface User {
   isCreator: boolean;
 }
 
-export type NeedType = 'material' | 'volunteer';
+export type NeedType = 'material' | 'volunteer' | 'financial';
 
 export interface CampaignNeed {
   id: string;
