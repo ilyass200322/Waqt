@@ -39,3 +39,13 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# CI / infra
+coverage/
+.scannerwork/
+*.keystore
+.env
+infra/terraform/.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan

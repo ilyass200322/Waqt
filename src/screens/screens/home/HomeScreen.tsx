@@ -1,13 +1,15 @@
 import React from 'react';
 import { SafeAreaView, ScrollView, Text, View, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { AppStackParamList } from '../../navigation/AppNavigator';
 import { useAuthStore } from '../../store/auth.store';
 import { useCampaignStore } from '../../store/campaign.store';
 import { COLORS, SPACING } from '../../utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 
 const HomeScreen: React.FC = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const { user } = useAuthStore();
   const { campaigns } = useCampaignStore();
 
@@ -19,7 +21,7 @@ const HomeScreen: React.FC = () => {
     <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }}>
       <ScrollView contentContainerStyle={{ padding: SPACING.l }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: SPACING.m }}>
-          <Ionicons name="hand-heart-outline" size={32} color={COLORS.primary} />
+          <Ionicons name="heart-outline" size={32} color={COLORS.primary} />
           <Text style={{ fontSize: 28, fontWeight: 'bold', color: COLORS.text, marginLeft: SPACING.m }}>
             Waqt Lkhair
           </Text>
