@@ -1,0 +1,62 @@
+// Local, free variant of the pipeline: runs in the docker-compose Jenkins of ~/devops-setup.
+// No AWS: artifacts are archived in Jenkins. The release build is signed with the debug key (not publishable).
+pipeline {
+  agent {
+    docker {
+      image 'waqt-android-agent:local'
+      args '--entrypoint="" --network devops-stack_default'
+    }
+  }
+  options {
+    timestamps()
+    disableConcurrentBuilds()
+    skipDefaultCheckout()
+    timeout(time: 90, unit: 'MINUTES')
+    buildDiscarder(logRotator(numToKeepStr: '5'))
+  }
+  environment {
+    CI = 'true'
+    HOME = '/var/jenkins_home/agent-home'          // persistent npm and Gradle caches
+    SENTRY_DISABLE_AUTO_UPLOAD = 'true'
+  }
+  stages {
+    stage('Checkout') {
+      steps { checkout scm }
+    }
+    stage('Dependances') {
+      steps { sh 'npm ci --no-audit --no-fund' }
+    }
+    stage('Tests') {
+      steps {
+        sh 'npm run typecheck'
+        sh 'npm test -- --coverage'
+      }
+    }
+    stage('SonarQube + Quality Gate') {
+      steps {
+        withSonarQubeEnv('sonarqube') {
+          sh 'sonar-scanner -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=600'
+        }
+      }
+    }
+    stage('Build Android') {
+      steps {
+        sh '''#!/bin/bash
+          set -euo pipefail
+          export NODE_ENV=production
+          npx expo prebuild --platform android --clean --no-install
+          cd android
+          export JAVA_HOME="$ANDROID_JAVA_HOME"
+          ./gradlew --no-daemon --max-workers=4 assembleRelease bundleRelease \
+            -PreactNativeArchitectures=arm64-v8a,x86_64 \
+            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+        '''
+      }
+    }
+    stage('Archive APK / AAB') {
+      steps {
+        archiveArtifacts artifacts: 'android/app/build/outputs/**/*.apk, android/app/build/outputs/**/*.aab', fingerprint: true
+      }
+    }
+  }
+}
