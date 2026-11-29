@@ -1,0 +1,86 @@
+# Jenkins configured as code. Secrets are read from Kubernetes secret jenkins/jenkins-secrets.
+# Repo URL, agent image, IAM role, bucket and region are injected by scripts/deploy-jenkins.sh.
+controller:
+  admin:
+    existingSecret: jenkins-admin
+    userKey: username
+    passwordKey: password
+  resources:
+    requests: { cpu: 500m, memory: 1Gi }
+    limits: { cpu: "2", memory: 3Gi }
+  installPlugins:
+    - kubernetes
+    - workflow-aggregator
+    - git
+    - configuration-as-code
+    - job-dsl
+    - sonar
+    - credentials-binding
+    - pipeline-stage-view
+    - timestamper
+    - junit
+    - prometheus
+  additionalExistingSecrets:
+    - { name: jenkins-secrets, keyName: sonar-token }
+    - { name: jenkins-secrets, keyName: sentry-dsn }
+    - { name: jenkins-secrets, keyName: sentry-auth-token }
+    - { name: jenkins-secrets, keyName: google-maps-api-key }
+    - { name: jenkins-secrets, keyName: keystore-base64 }
+    - { name: jenkins-secrets, keyName: keystore-password }
+    - { name: jenkins-secrets, keyName: git-token }
+  prometheus:
+    enabled: true
+    serviceMonitorNamespace: monitoring
+  JCasC:
+    configScripts:
+      credentials: |
+        credentials:
+          system:
+            domainCredentials:
+              - credentials:
+                  - string: { scope: GLOBAL, id: sonar-token, secret: "${jenkins-secrets-sonar-token}" }
+                  - string: { scope: GLOBAL, id: sentry-dsn, secret: "${jenkins-secrets-sentry-dsn}" }
+                  - string: { scope: GLOBAL, id: sentry-auth-token, secret: "${jenkins-secrets-sentry-auth-token}" }
+                  - string: { scope: GLOBAL, id: google-maps-api-key, secret: "${jenkins-secrets-google-maps-api-key}" }
+                  - string: { scope: GLOBAL, id: android-keystore-base64, secret: "${jenkins-secrets-keystore-base64}" }
+                  - string: { scope: GLOBAL, id: android-keystore-password, secret: "${jenkins-secrets-keystore-password}" }
+                  - usernamePassword: { scope: GLOBAL, id: git-credentials, username: "git", password: "${jenkins-secrets-git-token}" }
+      jobs: |
+        jobs:
+          - script: |
+              pipelineJob('waqt-android') {
+                definition {
+                  cpsScm {
+                    scm {
+                      git {
+                        remote { url('${GIT_REPO_URL}'); credentials('git-credentials') }
+                        branch('*/main')
+                      }
+                    }
+                    scriptPath('Jenkinsfile')
+                  }
+                }
+                triggers { scm('H/5 * * * *') }
+              }
+      sonarqube: |
+        unclassified:
+          sonarGlobalConfiguration:
+            buildWrapperEnabled: true
+            installations:
+              - name: sonarqube
+                serverUrl: "http://sonarqube-sonarqube.sonarqube.svc.cluster.local:9000"
+                credentialsId: sonar-token
+serviceAccountAgent:
+  create: true
+  name: jenkins-agent
+agent:
+  podName: android
+  customJenkinsLabels: [android]
+  alwaysPullImage: true
+  idleMinutes: 10
+  resources:
+    requests: { cpu: "2", memory: 6Gi }
+    limits: { cpu: "3500m", memory: 10Gi }
+persistence:
+  storageClass: gp3
+  size: 20Gi

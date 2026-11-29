@@ -1,0 +1,21 @@
+# kube-prometheus-stack
+grafana:
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  persistence: { enabled: true, size: 5Gi, storageClassName: gp3 }
+  deploymentStrategy: { type: Recreate }
+prometheus:
+  prometheusSpec:
+    serviceMonitorSelectorNilUsesHelmValues: false
+    retention: 15d
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3
+          resources: { requests: { storage: 20Gi } }
+# Control-plane components are managed by EKS and cannot be scraped.
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeEtcd: { enabled: false }

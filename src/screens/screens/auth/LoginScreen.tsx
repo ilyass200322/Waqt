@@ -26,7 +26,7 @@ const LoginScreen: React.FC = () => {
         }}
       >
         <View style={{ alignItems: 'center', marginBottom: SPACING.xl }}>
-          <Ionicons name="hand-heart" size={64} color={COLORS.primary} />
+          <Ionicons name="heart" size={64} color={COLORS.primary} />
           <Text
             style={{
               fontSize: 32,

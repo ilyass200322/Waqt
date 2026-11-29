@@ -1,12 +1,14 @@
 import React from 'react';
 import { SafeAreaView, ScrollView, Text, View, Pressable, Image, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { AppStackParamList } from '../../navigation/AppNavigator';
 import { useAuthStore } from '../../store/auth.store';
 import { COLORS, SPACING } from '../../utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 
 const ProfileScreen: React.FC = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const { user, logout } = useAuthStore();
 
   if (!user) return null;

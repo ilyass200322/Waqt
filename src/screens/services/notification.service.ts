@@ -3,7 +3,8 @@ import * as Notifications from 'expo-notifications';
 
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
-        shouldShowAlert: true,
+        shouldShowBanner: true,
+        shouldShowList: true,
         shouldPlaySound: true,
         shouldSetBadge: false,
     }),
@@ -16,6 +17,7 @@ export const scheduleReminder = async (title: string, body: string, seconds: num
             body,
         },
         trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
             seconds, // For demo purposes, we use seconds
             repeats: false,
         },

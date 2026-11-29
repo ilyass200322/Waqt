@@ -1,0 +1,17 @@
+community:
+  enabled: true
+monitoringPasscodeSecretName: sonarqube-monitoring
+monitoringPasscodeSecretKey: passcode
+jdbcOverwrite:
+  enabled: true
+  jdbcUrl: "jdbc:postgresql://postgres:5432/sonarqube"
+  jdbcUsername: sonar
+  jdbcSecretName: sonarqube-db
+  jdbcSecretPasswordKey: password
+persistence:
+  enabled: true
+  storageClass: gp3
+  size: 10Gi
+resources:
+  requests: { cpu: 500m, memory: 2Gi }
+  limits: { cpu: "2", memory: 4Gi }
