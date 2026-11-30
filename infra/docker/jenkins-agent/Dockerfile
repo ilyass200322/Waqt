@@ -36,6 +36,9 @@ RUN curl -fsSLo /tmp/aws.zip https://awscli.amazonaws.com/awscli-exe-linux-x86_6
  && unzip -q /tmp/sonar.zip -d /opt && mv /opt/sonar-scanner-* /opt/sonar-scanner \
  && rm -rf /tmp/aws /tmp/aws.zip /tmp/sonar.zip
 
+# Some Expo modules need build-tools 35. Installing it here avoids a download during every build.
+RUN timeout 600 sdkmanager "build-tools;35.0.0" >/dev/null && chown -R jenkins:jenkins "$ANDROID_HOME/build-tools"
+
 # Gradle from the official image: avoids a slow download by the wrapper on every new agent.
 COPY --from=gradle:8.14.3-jdk17 /opt/gradle /opt/gradle
 ENV PATH=$PATH:/opt/gradle/bin
