@@ -1,12 +1,8 @@
 // Local, free variant of the pipeline: runs in the docker-compose Jenkins of ~/devops-setup.
-// No AWS: artifacts are archived in Jenkins. The release build is signed with the debug key (not publishable).
+// No AWS: artifacts are archived in Jenkins and served from minikube.
+// The release build is signed with the debug key (not publishable).
 pipeline {
-  agent {
-    docker {
-      image 'waqt-android-agent:local'
-      args '--entrypoint="" --network devops-stack_default'
-    }
-  }
+  agent any
   // GitHub cannot reach a local Jenkins, so Jenkins checks the repository every few minutes.
   triggers { pollSCM('H/3 * * * *') }
   options {
@@ -16,52 +12,79 @@ pipeline {
     timeout(time: 240, unit: 'MINUTES')
     buildDiscarder(logRotator(numToKeepStr: '5'))
   }
-  environment {
-    CI = 'true'
-    HOME = '/var/jenkins_home/agent-home'          // persistent npm and Gradle caches
-    SENTRY_DISABLE_AUTO_UPLOAD = 'true'
-    GRADLE_USER_HOME = '/var/jenkins_home/agent-home/.gradle'   // Java ignores HOME
-  }
   stages {
     stage('Checkout') {
       steps { checkout scm }
     }
-    stage('Dependances') {
-      steps { sh 'npm ci --no-audit --no-fund' }
-    }
-    stage('Tests') {
-      steps {
-        sh 'npm run typecheck'
-        sh 'npm test -- --coverage'
-      }
-    }
-    stage('SonarQube + Quality Gate') {
-      steps {
-        withSonarQubeEnv('sonarqube') {
-          sh 'sonar-scanner -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=600'
+    stage('CI Android') {
+      agent {
+        docker {
+          image 'waqt-android-agent:local'
+          args '--entrypoint="" --network devops-stack_default'
+          reuseNode true
         }
       }
-    }
-    stage('Build Android') {
-      steps {
-        sh '''#!/bin/bash
-          set -euo pipefail
-          export NODE_ENV=production
-          npx expo prebuild --platform android --clean --no-install
-          cd android
-          export JAVA_HOME="$ANDROID_JAVA_HOME"
-          gradle --no-daemon --parallel --build-cache assembleRelease bundleRelease \
-            -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease \
-            -PreactNativeArchitectures=arm64-v8a \
-            -Dorg.gradle.internal.http.connectionTimeout=180000 \
-            -Dorg.gradle.internal.http.socketTimeout=180000 \
-            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
-        '''
+      environment {
+        CI = 'true'
+        HOME = '/var/jenkins_home/agent-home'          // persistent npm and Gradle caches
+        SENTRY_DISABLE_AUTO_UPLOAD = 'true'
+        GRADLE_USER_HOME = '/var/jenkins_home/agent-home/.gradle'   // Java ignores HOME
+      }
+      stages {
+        stage('Dependances') {
+          steps { sh 'npm ci --no-audit --no-fund' }
+        }
+        stage('Tests') {
+          steps {
+            sh 'npm run typecheck'
+            sh 'npm test -- --coverage'
+          }
+        }
+        stage('SonarQube + Quality Gate') {
+          steps {
+            withSonarQubeEnv('sonarqube') {
+              sh 'sonar-scanner -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=600'
+            }
+          }
+        }
+        stage('Build Android') {
+          steps {
+            script {
+              // Optional: add a "Secret text" credential with ID sentry-dsn to enable crash reporting.
+              def dsn = ''
+              try {
+                withCredentials([string(credentialsId: 'sentry-dsn', variable: 'DSN')]) { dsn = env.DSN }
+              } catch (err) {
+                echo 'Sentry desactive : aucun identifiant sentry-dsn dans Jenkins.'
+              }
+              withEnv(["EXPO_PUBLIC_SENTRY_DSN=${dsn}"]) {
+                sh '''#!/bin/bash
+                  set -euo pipefail
+                  export NODE_ENV=production
+                  npx expo prebuild --platform android --clean --no-install
+                  cd android
+                  export JAVA_HOME="$ANDROID_JAVA_HOME"
+                  gradle --no-daemon --parallel --build-cache assembleRelease bundleRelease \
+                    -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease \
+                    -PreactNativeArchitectures=arm64-v8a \
+                    -Dorg.gradle.internal.http.connectionTimeout=180000 \
+                    -Dorg.gradle.internal.http.socketTimeout=180000 \
+                    -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+                '''
+              }
+            }
+          }
+        }
       }
     }
     stage('Archive APK / AAB') {
       steps {
         archiveArtifacts artifacts: 'android/app/build/outputs/**/*.apk, android/app/build/outputs/**/*.aab', fingerprint: true
+      }
+    }
+    stage('Deploiement Kubernetes') {
+      steps {
+        sh 'deploy/deploy.sh android/app/build/outputs/apk/release/app-release.apk "$BUILD_NUMBER"'
       }
     }
   }
