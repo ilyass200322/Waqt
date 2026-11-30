@@ -7,6 +7,8 @@ pipeline {
       args '--entrypoint="" --network devops-stack_default'
     }
   }
+  // GitHub cannot reach a local Jenkins, so Jenkins checks the repository every few minutes.
+  triggers { pollSCM('H/3 * * * *') }
   options {
     timestamps()
     disableConcurrentBuilds()
