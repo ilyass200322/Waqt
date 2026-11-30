@@ -11,13 +11,14 @@ pipeline {
     timestamps()
     disableConcurrentBuilds()
     skipDefaultCheckout()
-    timeout(time: 90, unit: 'MINUTES')
+    timeout(time: 240, unit: 'MINUTES')
     buildDiscarder(logRotator(numToKeepStr: '5'))
   }
   environment {
     CI = 'true'
     HOME = '/var/jenkins_home/agent-home'          // persistent npm and Gradle caches
     SENTRY_DISABLE_AUTO_UPLOAD = 'true'
+    GRADLE_USER_HOME = '/var/jenkins_home/agent-home/.gradle'   // Java ignores HOME
   }
   stages {
     stage('Checkout') {
@@ -47,8 +48,10 @@ pipeline {
           npx expo prebuild --platform android --clean --no-install
           cd android
           export JAVA_HOME="$ANDROID_JAVA_HOME"
-          ./gradlew --no-daemon --max-workers=4 assembleRelease bundleRelease \
-            -PreactNativeArchitectures=arm64-v8a,x86_64 \
+          gradle --no-daemon --max-workers=4 assembleRelease bundleRelease \
+            -PreactNativeArchitectures=arm64-v8a \
+            -Dorg.gradle.internal.http.connectionTimeout=180000 \
+            -Dorg.gradle.internal.http.socketTimeout=180000 \
             -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
         '''
       }
