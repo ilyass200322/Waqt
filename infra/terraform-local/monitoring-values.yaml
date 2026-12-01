@@ -1,0 +1,49 @@
+# kube-prometheus-stack sized for a single minikube node.
+grafana:
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  service: { type: NodePort, nodePort: 30030 }
+  resources:
+    requests: { cpu: 50m, memory: 192Mi }
+    limits: { memory: 512Mi }
+prometheus:
+  service: { type: NodePort, nodePort: 30090 }
+  prometheusSpec:
+    retention: 3d
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 100m, memory: 400Mi }
+      limits: { memory: 1Gi }
+alertmanager:
+  service: { type: NodePort, nodePort: 30093 }
+  alertmanagerSpec:
+    resources:
+      requests: { cpu: 10m, memory: 64Mi }
+      limits: { memory: 128Mi }
+# These components only listen on localhost in minikube and cannot be scraped.
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeEtcd: { enabled: false }
+kubeProxy: { enabled: false }
+additionalPrometheusRulesMap:
+  waqt:
+    groups:
+      - name: waqt
+        rules:
+          - alert: WaqtPageIndisponible
+            expr: probe_success{target="waqt-download"} == 0 or absent(probe_success{target="waqt-download"})
+            for: 1m
+            labels: { severity: critical }
+            annotations: { summary: "La page de telechargement Waqt ne repond plus" }
+          - alert: WaqtReplicasInsuffisants
+            expr: kube_deployment_status_replicas_available{namespace="waqt", deployment="waqt-download"} < 2
+            for: 1m
+            labels: { severity: warning }
+            annotations: { summary: "Moins de 2 replicas disponibles pour waqt-download" }
+          - alert: WaqtPodRedemarre
+            expr: increase(kube_pod_container_status_restarts_total{namespace="waqt"}[10m]) > 2
+            labels: { severity: warning }
+            annotations: { summary: "Un pod Waqt redemarre en boucle" }
