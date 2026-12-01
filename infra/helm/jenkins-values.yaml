@@ -54,7 +54,7 @@ controller:
                     scm {
                       git {
                         remote { url('${GIT_REPO_URL}'); credentials('git-credentials') }
-                        branch('*/main')
+                        branch('*/devops')
                       }
                     }
                     scriptPath('Jenkinsfile')

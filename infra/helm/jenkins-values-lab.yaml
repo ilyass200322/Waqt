@@ -1,0 +1,5 @@
+# Learner Lab override: agents must fit on a t3.large node (2 vCPU, 8 GiB).
+agent:
+  resources:
+    requests: { cpu: "1", memory: 4Gi }
+    limits: { cpu: "2", memory: 6Gi }
