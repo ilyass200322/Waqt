@@ -58,7 +58,7 @@ pipeline {
             cd android
             export JAVA_HOME="$ANDROID_JAVA_HOME"
             ./gradlew --no-daemon assembleRelease bundleRelease \
-              -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
+              -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" \
               -Pandroid.injected.signing.store.file="$WORKSPACE/upload.keystore" \
               -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
               -Pandroid.injected.signing.key.alias=upload \

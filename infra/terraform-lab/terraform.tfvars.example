@@ -1,0 +1,3 @@
+api_allowed_cidrs = ["YOUR_PUBLIC_IP/32"]
+# cluster_role_name = "LabRole"
+# node_role_name    = "LabRole"
