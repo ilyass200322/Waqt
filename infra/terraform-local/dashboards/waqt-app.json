@@ -1,0 +1,188 @@
+{
+ "uid": "waqt-app",
+ "title": "Waqt - Application sur Kubernetes",
+ "schemaVersion": 39,
+ "refresh": "10s",
+ "time": {
+  "from": "now-30m",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "title": "Page de téléchargement",
+   "type": "stat",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 7
+   },
+   "targets": [
+    {
+     "expr": "probe_success{target=\"waqt-download\"}",
+     "refId": "A",
+     "legendFormat": "page"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "1": {
+         "text": "EN LIGNE",
+         "color": "green"
+        },
+        "0": {
+         "text": "HORS LIGNE",
+         "color": "red"
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 2,
+   "title": "Réplicas disponibles",
+   "type": "stat",
+   "gridPos": {
+    "x": 6,
+    "y": 0,
+    "w": 6,
+    "h": 7
+   },
+   "targets": [
+    {
+     "expr": "kube_deployment_status_replicas_available{namespace=\"waqt\",deployment=\"waqt-download\"}",
+     "refId": "A",
+     "legendFormat": "réplicas"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  },
+  {
+   "id": 3,
+   "title": "Redémarrages (1 h)",
+   "type": "stat",
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 6,
+    "h": 7
+   },
+   "targets": [
+    {
+     "expr": "sum(increase(kube_pod_container_status_restarts_total{namespace=\"waqt\"}[1h]))",
+     "refId": "A",
+     "legendFormat": "redémarrages"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  },
+  {
+   "id": 4,
+   "title": "Alertes Waqt actives",
+   "type": "stat",
+   "gridPos": {
+    "x": 18,
+    "y": 0,
+    "w": 6,
+    "h": 7
+   },
+   "targets": [
+    {
+     "expr": "count(ALERTS{alertname=~\"Waqt.*\",alertstate=\"firing\"}) or vector(0)",
+     "refId": "A",
+     "legendFormat": "alertes"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  },
+  {
+   "id": 5,
+   "title": "Temps de réponse",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 7,
+    "w": 24,
+    "h": 7
+   },
+   "targets": [
+    {
+     "expr": "probe_duration_seconds{target=\"waqt-download\"}",
+     "refId": "A",
+     "legendFormat": "durée"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 6,
+   "title": "CPU par pod",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 14,
+    "w": 12,
+    "h": 7
+   },
+   "targets": [
+    {
+     "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"waqt\",container!=\"\"}[2m]))",
+     "refId": "A",
+     "legendFormat": "{{pod}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "cores"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 7,
+   "title": "Mémoire par pod",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 14,
+    "w": 12,
+    "h": 7
+   },
+   "targets": [
+    {
+     "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"waqt\",container!=\"\"})",
+     "refId": "A",
+     "legendFormat": "{{pod}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes"
+    },
+    "overrides": []
+   }
+  }
+ ]
+}
