@@ -57,3 +57,12 @@ terraform -chdir=infra/terraform-lab destroy -var allow_destroy=true
 kubectl config use-context minikube
 ```
 Vérifier ensuite dans la console qu'il ne reste ni instance EC2 ni volume EBS.
+
+## Sans compte AWS : simulation locale (gratuite)
+Applique puis détruit le Terraform du lab sur un AWS simulé (Moto) dans un conteneur Docker :
+```bash
+cd ~/projects/waqt
+scripts/terraform-simulation.sh
+```
+Résultat du 01/12/2026 : 18 ressources créées puis détruites. L'add-on EKS `aws-ebs-csi-driver` est ignoré
+(non pris en charge par le simulateur). Aucune ressource réelle : aucun serveur ni cluster Kubernetes n'est lancé.
