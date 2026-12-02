@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { SafeAreaView, ScrollView, Text, View, TextInput, Pressable, Alert, TouchableOpacity, Modal, FlatList } from 'react-native';
+import { SafeAreaView, ScrollView, Text, View, TextInput, Pressable, Alert, TouchableOpacity, Modal, FlatList, Image } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useCampaignStore } from '../../store/campaign.store';
 import { COLORS, SPACING } from '../../utils/theme';
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 
 const MOROCCAN_CITIES = [
   'Rabat', 'Casablanca', 'Marrakech', 'Fès', 'Tanger', 'Agadir', 'Meknès', 'Oujda',
@@ -27,6 +28,7 @@ const CreateCampaignScreen: React.FC = () => {
   const [showLocationPicker, setShowLocationPicker] = useState(false);
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
   const [needs, setNeeds] = useState([{ title: '', quantity: '', unit: '' }]);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   const addNeed = () => {
     setNeeds([...needs, { title: '', quantity: '', unit: '' }]);
@@ -40,6 +42,63 @@ const CreateCampaignScreen: React.FC = () => {
 
   const removeNeed = (index: number) => {
     setNeeds(needs.filter((_, i) => i !== index));
+  };
+
+  const pickImage = async () => {
+    try {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert(
+          'Permission refusée',
+          'Nous avons besoin de l\'accès à votre galerie pour sélectionner une image.',
+          [
+            { text: 'Annuler', style: 'cancel' },
+            { text: 'Paramètres', onPress: () => ImagePicker.requestMediaLibraryPermissionsAsync() }
+          ]
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [16, 9],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        setSelectedImage(result.assets[0].uri);
+      }
+    } catch (error) {
+      console.error('Error picking image:', error);
+      Alert.alert('Erreur', 'Une erreur est survenue lors de la sélection de l\'image.');
+    }
+  };
+
+  const takePhoto = async () => {
+    try {
+      const { status } = await ImagePicker.requestCameraPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert(
+          'Permission refusée',
+          'Nous avons besoin de l\'accès à votre caméra pour prendre une photo.',
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchCameraAsync({
+        allowsEditing: true,
+        aspect: [16, 9],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        setSelectedImage(result.assets[0].uri);
+      }
+    } catch (error) {
+      console.error('Error taking photo:', error);
+      Alert.alert('Erreur', 'Une erreur est survenue lors de la prise de photo.');
+    }
   };
 
   const getCityCoordinates = (cityName: string) => {
@@ -70,7 +129,7 @@ const CreateCampaignScreen: React.FC = () => {
     return coordinates[cityName] || { lat: 34.020882, lng: -6.841650 };
   };
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
     if (!title.trim() || !description.trim() || !location || !category) {
       Alert.alert('Erreur', 'Veuillez remplir tous les champs obligatoires');
       return;
@@ -85,7 +144,6 @@ const CreateCampaignScreen: React.FC = () => {
     const coords = getCityCoordinates(location);
 
     const newCampaign = {
-      id: `c${Date.now()}`,
       title: title.trim(),
       description: description.trim(),
       creatorId: 'u1',
@@ -94,7 +152,7 @@ const CreateCampaignScreen: React.FC = () => {
       status: 'active' as const,
       location: { latitude: coords.lat, longitude: coords.lng },
       locationName: location,
-      imageUrl: 'https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=1000&auto=format&fit=crop',
+      imageUrl: selectedImage || 'https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=1000&auto=format&fit=crop',
       needs: validNeeds.map((need, index) => ({
         id: `n${Date.now()}_${index}`,
         type: category as 'material' | 'volunteer' | 'financial',
@@ -106,9 +164,14 @@ const CreateCampaignScreen: React.FC = () => {
       updates: []
     };
 
-    addCampaign(newCampaign);
-    Alert.alert('Succès', 'Campagne créée avec succès!');
-    navigation.goBack();
+    try {
+      await addCampaign(newCampaign);
+      Alert.alert('Succès', 'Campagne créée avec succès!');
+      navigation.goBack();
+    } catch (error) {
+      Alert.alert('Erreur', 'Erreur lors de la création de la campagne');
+      console.error('Error creating campaign:', error);
+    }
   };
 
   return (
@@ -160,6 +223,136 @@ const CreateCampaignScreen: React.FC = () => {
             onChangeText={setDescription}
             multiline
           />
+        </View>
+
+        <View style={{ marginBottom: SPACING.l }}>
+          <Text style={{ fontSize: 16, fontWeight: '600', color: COLORS.text, marginBottom: SPACING.s }}>
+            Image de la campagne
+          </Text>
+          <View style={{ position: 'relative' }}>
+            <TouchableOpacity
+              onPress={pickImage}
+              activeOpacity={0.8}
+              style={{
+                backgroundColor: COLORS.surface,
+                borderRadius: 12,
+                height: 200,
+                borderWidth: 2,
+                borderColor: selectedImage ? COLORS.primary : COLORS.border,
+                borderStyle: selectedImage ? 'solid' : 'dashed',
+                overflow: 'hidden',
+              }}
+            >
+              {selectedImage ? (
+                <Image
+                  source={{ uri: selectedImage }}
+                  style={{ width: '100%', height: '100%' }}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: SPACING.m }}>
+                  <View style={{ 
+                    width: 64, 
+                    height: 64, 
+                    borderRadius: 32, 
+                    backgroundColor: COLORS.primary + '15',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginBottom: SPACING.m,
+                  }}>
+                    <Ionicons name="image-outline" size={32} color={COLORS.primary} />
+                  </View>
+                  <Text style={{ color: COLORS.text, fontWeight: '600', marginBottom: SPACING.xs }}>
+                    Ajouter une image
+                  </Text>
+                  <Text style={{ color: COLORS.textSecondary, fontSize: 12, textAlign: 'center' }}>
+                    Appuyez pour sélectionner depuis la galerie
+                  </Text>
+                </View>
+              )}
+            </TouchableOpacity>
+            {selectedImage && (
+              <View style={{ flexDirection: 'row', gap: SPACING.s, marginTop: SPACING.s }}>
+                <TouchableOpacity
+                  onPress={pickImage}
+                  style={{
+                    flex: 1,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: COLORS.background,
+                    padding: SPACING.s,
+                    borderRadius: 8,
+                    borderWidth: 1,
+                    borderColor: COLORS.border,
+                  }}
+                >
+                  <Ionicons name="image-outline" size={18} color={COLORS.text} />
+                  <Text style={{ color: COLORS.text, marginLeft: SPACING.xs, fontSize: 12, fontWeight: '500' }}>
+                    Changer
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={takePhoto}
+                  style={{
+                    flex: 1,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: COLORS.background,
+                    padding: SPACING.s,
+                    borderRadius: 8,
+                    borderWidth: 1,
+                    borderColor: COLORS.border,
+                  }}
+                >
+                  <Ionicons name="camera-outline" size={18} color={COLORS.text} />
+                  <Text style={{ color: COLORS.text, marginLeft: SPACING.xs, fontSize: 12, fontWeight: '500' }}>
+                    Photo
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setSelectedImage(null)}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: COLORS.error + '15',
+                    padding: SPACING.s,
+                    borderRadius: 8,
+                    borderWidth: 1,
+                    borderColor: COLORS.error,
+                  }}
+                >
+                  <Ionicons name="trash-outline" size={18} color={COLORS.error} />
+                  <Text style={{ color: COLORS.error, marginLeft: SPACING.xs, fontSize: 12, fontWeight: '500' }}>
+                    Supprimer
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            {!selectedImage && (
+              <TouchableOpacity
+                onPress={takePhoto}
+                style={{
+                  marginTop: SPACING.s,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: COLORS.background,
+                  padding: SPACING.s,
+                  borderRadius: 8,
+                  borderWidth: 1,
+                  borderColor: COLORS.border,
+                }}
+              >
+                <Ionicons name="camera" size={18} color={COLORS.primary} />
+                <Text style={{ color: COLORS.primary, marginLeft: SPACING.xs, fontSize: 12, fontWeight: '500' }}>
+                  Prendre une photo
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
 
         <View style={{ marginBottom: SPACING.l }}>
