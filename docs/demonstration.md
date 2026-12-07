@@ -17,6 +17,7 @@ bash ~/devops-setup/show-grafana-password.sh
 ## Déroulé
 | Min | Action | À montrer |
 |---|---|---|
+| 0 | Présenter l'organisation Scrum (`docs/presentation-scrum.pptx`) | backlog, sprints, burndown |
 | 0-1 | https://github.com/ilyass200322/Waqt/tree/devops | `Jenkinsfile.local`, `deploy/`, `infra/` |
 | 1-2 | http://localhost:8080 → waqt-android-local → **Build Now** | Étapes du pipeline |
 | 2-3 | Console du build | Tests (7/7) |
