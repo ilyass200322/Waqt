@@ -18,7 +18,7 @@ Git, Jenkins, SonarQube, Docker, Kubernetes (minikube), Terraform, Prometheus/Gr
 | **Présentation du projet** | [`docs/presentation.pptx`](docs/presentation.pptx) |
 | **Présentation Scrum** | [`docs/presentation-scrum.pptx`](docs/presentation-scrum.pptx) |
 | **Démonstration** (script) | [`docs/demonstration.md`](docs/demonstration.md) |
-| **Démonstration** (vidéo) | `docs/demo/` |
+| **Démonstration** (vidéos) | `docs/demo/demo-terminal-*.webm` (terminal : outils, Kubernetes, Terraform, panne et alertes), `docs/demo/demo-interfaces-*.webm` (Jenkins, SonarQube), `docs/demo/demo-grafana-jenkins-*.webm` (Grafana, build réussi) |
 
 ## Documentation technique
 - [`DEVOPS.md`](DEVOPS.md) : architecture et mise en place.
