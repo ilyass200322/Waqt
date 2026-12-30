@@ -16,6 +16,7 @@ Git, Jenkins, SonarQube, Docker, Kubernetes (minikube), Terraform, Prometheus/Gr
 | Supervision | `infra/terraform-local` (Prometheus, Alertmanager, Grafana, alertes), `devops-stack/` |
 | **Rapport technique** | [`docs/rapport-technique.docx`](docs/rapport-technique.docx) (PDF : `docs/rapport-technique.pdf`) |
 | **Présentation du projet** | [`docs/presentation.pptx`](docs/presentation.pptx) |
+| **Présentation de 10 minutes** (notes à dire dans le volet Notes) | [`docs/presentation-10min.pptx`](docs/presentation-10min.pptx) |
 | **Présentation Scrum** | [`docs/presentation-scrum.pptx`](docs/presentation-scrum.pptx) |
 | **Démonstration** (script) | [`docs/demonstration.md`](docs/demonstration.md) |
 | **Démonstration** (vidéo, 3 min 25) | [`docs/demo/demo-devops-waqt.mp4`](docs/demo/demo-devops-waqt.mp4) : outils, Kubernetes, Terraform, build Jenkins, SonarQube, Grafana, panne et alertes |
