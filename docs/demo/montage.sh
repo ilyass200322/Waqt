@@ -2,8 +2,8 @@
 # Assemble les clips en une seule video MP4 (ffmpeg). Usage : montage.sh <dossier_clips> <sortie.mp4> <chemin_ffmpeg>
 # Chaque element : fichier:debut:fin:vitesse (fin = 9999 pour "jusqu'a la fin"). Les attentes sont accelerees.
 C="$1"; OUT="$2"; FF="$3"
-LIST="e1-terminal:0:78:1 e1-terminal:78:233:30 e1-terminal:233:9999:1 e2-attente:0:9999:5 e3-terminal-fin:0:9999:1 \
-a-jenkins-build:0:9999:1 b-jenkins-attente:0:9999:10 c-jenkins-resultat:0:9999:1 d-outils:0:8:1 d2-sonar:0:9999:1 d3-grafana-prom:0:9999:1"
+LIST="e1-terminal:0:78:1.5 e1-terminal:78:233:30 e1-terminal:233:9999:1.3 e2-attente:0:9999:6 e3-terminal-fin:0:9999:1.7 \
+a-jenkins-build:0:9999:1.5 b-jenkins-attente:0:9999:14 c-jenkins-resultat:0:9999:1.5 d-outils:0:8:1 d2-sonar:0:9999:1.5 d3-grafana-prom:0:9999:1.5"
 args=(); filt=""; i=0; declare -A idx
 for it in $LIST; do
   IFS=: read -r n s e v <<< "$it"
